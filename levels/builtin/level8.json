@@ -1,0 +1,21 @@
+{
+  "levelName": "Afterburn",
+  "meta": { "title": "Afterburn", "parTime": 52, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "platforms": [
+    { "x": 0, "y": 480, "w": 260, "h": 40, "color": "#1a1a24" },
+    { "x": 400, "y": 420, "w": 240, "h": 40, "color": "#1a1a24" },
+    { "x": 780, "y": 340, "w": 240, "h": 40, "color": "#1a1a24" },
+    { "x": 1180, "y": 260, "w": 300, "h": 40, "color": "#1a1a24" }
+  ],
+  "boostZones": [
+    { "x": 180, "y": 420, "w": 100, "h": 60, "direction": 1, "speed": 15 },
+    { "x": 620, "y": 360, "w": 100, "h": 60, "direction": 1, "speed": 16 },
+    { "x": 1020, "y": 280, "w": 120, "h": 60, "direction": 1, "speed": 17 }
+  ],
+  "hazards": [{ "x": 260, "y": 540, "w": 920, "h": 80 }],
+  "goals": [{ "x": 1420, "y": 180, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 820, "y": 292, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 450, "y": 380, "w": 18, "h": 18 }, { "x": 830, "y": 300, "w": 18, "h": 18 }, { "x": 1240, "y": 220, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l8-pat", "type": "patroller", "x": 850, "y": 306, "w": 34, "h": 34, "range": 90 }]
+}

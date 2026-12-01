@@ -32,6 +32,7 @@ export class Player {
     this.dashCost = 35;
 
     this.lastSafeCheckpoint = { ...spawn };
+    this.teleportCooldown = 0;
   }
 
   rect() {
@@ -59,6 +60,15 @@ export class Player {
   }
 
   update(input, level, dt) {
+    this.teleportCooldown = Math.max(0, this.teleportCooldown - dt);
+    const gravityZone = (level.gravityZones || []).find((zone) => (
+      this.pos.x < zone.x + zone.w && this.pos.x + this.w > zone.x
+      && this.pos.y < zone.y + zone.h && this.pos.y + this.h > zone.y
+    ));
+    const gravityScale = gravityZone?.scale || 1;
+    const platforms = level.platforms
+      .filter((p) => !p.doorId || level.doors?.find((d) => d.id === p.doorId)?.open)
+      .concat(level.movingPlatforms || []);
     this.iFrames = Math.max(0, this.iFrames - dt);
     this.dashEnergy = clamp(this.dashEnergy + 0.35 * dt, 0, this.dashMax);
 
@@ -99,14 +109,14 @@ export class Player {
       }
 
       this.wallSliding = false;
-      if (!this.grounded && this.touchingWall(level.platforms) && this.vel.y > 0) this.wallSliding = true;
-      this.vel.y += (this.wallSliding ? this.gravity * 0.4 : this.gravity) * dt;
+      if (!this.grounded && this.touchingWall(platforms) && this.vel.y > 0) this.wallSliding = true;
+      this.vel.y += (this.wallSliding ? this.gravity * 0.4 : this.gravity) * gravityScale * dt;
     }
 
     this.pos.x += this.vel.x * dt;
-    this.solve(level.platforms, 'x');
+    this.solve(platforms, 'x');
     this.pos.y += this.vel.y * dt;
-    this.solve(level.platforms, 'y');
+    this.solve(platforms, 'y');
 
     if (this.jumpBuffer > 0) {
       if (this.coyote > 0) {

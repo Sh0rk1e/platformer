@@ -1,0 +1,18 @@
+{
+  "levelName": "Neon Singularity",
+  "meta": { "title": "Neon Singularity", "parTime": 90, "collectibleTarget": 5 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "movingPlatforms": [{ "x": 300, "y": 430, "w": 150, "h": 24, "axis": "y", "distance": 100, "speed": 0.03 }, { "x": 780, "y": 320, "w": 150, "h": 24, "axis": "x", "distance": 120, "speed": 0.025 }],
+  "bouncePads": [{ "x": 180, "y": 456, "w": 40, "h": 24, "force": -18 }, { "x": 1080, "y": 276, "w": 40, "h": 24, "force": -17 }],
+  "gravityZones": [{ "x": 440, "y": 40, "w": 360, "h": 420, "scale": 0.35 }],
+  "boostZones": [{ "x": 920, "y": 260, "w": 140, "h": 60, "direction": 1, "speed": 17 }],
+  "doors": [{ "id": "singularity-gate", "x": 1200, "y": 260, "w": 180, "h": 40 }],
+  "switches": [{ "id": "singularity-switch", "x": 980, "y": 260, "w": 24, "h": 60, "targetDoor": "singularity-gate", "text": "Singularity gate unlocked." }],
+  "platforms": [{ "x": 0, "y": 480, "w": 240, "h": 40, "color": "#1a1a24" }, { "x": 1380, "y": 220, "w": 420, "h": 40, "color": "#1a1a24" }, { "x": 1200, "y": 260, "w": 180, "h": 40, "doorId": "singularity-gate", "color": "#ff0077" }],
+  "hazards": [{ "x": 240, "y": 540, "w": 1140, "h": 100 }],
+  "goals": [{ "x": 1740, "y": 140, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 1420, "y": 172, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 340, "y": 360, "w": 18, "h": 18 }, { "x": 620, "y": 280, "w": 18, "h": 18 }, { "x": 820, "y": 260, "w": 18, "h": 18 }, { "x": 1080, "y": 220, "w": 18, "h": 18 }, { "x": 1500, "y": 180, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l14-jump", "type": "jumper", "x": 1460, "y": 186, "w": 34, "h": 34, "range": 120 }, { "id": "l14-shot", "type": "shooter", "x": 1580, "y": 186, "w": 34, "h": 34 }],
+  "triggers": [{ "x": 700, "y": 280, "w": 80, "h": 80, "type": "message", "text": "The final run combines every movement system." }]
+}

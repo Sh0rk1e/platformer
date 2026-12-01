@@ -7,6 +7,7 @@ export class Renderer {
     this.width = 0;
     this.height = 0;
     this.settings = settings;
+    this.debug = new URLSearchParams(window.location.search).has('debug');
     this.cam = { x: 0, y: 0, shake: 0 };
     this.resize();
     window.addEventListener('resize', () => this.resize());
@@ -14,6 +15,11 @@ export class Renderer {
 
   applySettings(settings) {
     this.settings = settings;
+  }
+
+  toggleDebug() {
+    this.debug = !this.debug;
+    return this.debug;
   }
 
   resize() {
@@ -88,6 +94,7 @@ export class Renderer {
     const cy = this.cam.y;
 
     for (const p of level.platforms) {
+      if (p.doorId && level.doors?.find((d) => d.id === p.doorId)?.open) continue;
       const color = p.color || '#222';
       ctx.shadowBlur = color === '#1a1a24' ? 0 : 15;
       ctx.shadowColor = color;
@@ -95,6 +102,57 @@ export class Renderer {
       ctx.fillRect(p.x - cx, p.y - cy, p.w, p.h);
       ctx.strokeStyle = 'rgba(255,255,255,0.09)';
       ctx.strokeRect(p.x - cx, p.y - cy, p.w, p.h);
+    }
+
+    for (const p of level.movingPlatforms || []) {
+      ctx.shadowBlur = 15;
+      ctx.shadowColor = '#8b5cf6';
+      ctx.fillStyle = '#8b5cf6';
+      ctx.fillRect(p.x - cx, p.y - cy, p.w, p.h);
+    }
+
+    for (const p of level.fragilePlatforms || []) {
+      if (p.broken) continue;
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = '#f97316';
+      ctx.fillStyle = '#f97316';
+      ctx.fillRect(p.x - cx, p.y - cy, p.w, p.h);
+    }
+
+    for (const d of level.doors || []) {
+      if (d.open) continue;
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#ff0077';
+      ctx.fillStyle = '#ff0077';
+      ctx.fillRect(d.x - cx, d.y - cy, d.w, d.h);
+    }
+
+    for (const s of level.switches || []) {
+      ctx.shadowBlur = 12;
+      ctx.shadowColor = s.active ? '#00ff88' : '#ffd166';
+      ctx.fillStyle = s.active ? '#00ff88' : '#ffd166';
+      ctx.fillRect(s.x - cx, s.y - cy, s.w, s.h);
+    }
+
+    for (const pad of level.bouncePads || []) {
+      ctx.shadowBlur = 14;
+      ctx.shadowColor = '#00f2ff';
+      ctx.fillStyle = '#00f2ff';
+      ctx.fillRect(pad.x - cx, pad.y - cy, pad.w, pad.h);
+    }
+    for (const zone of level.boostZones || []) {
+      ctx.fillStyle = 'rgba(255,209,102,0.65)';
+      ctx.fillRect(zone.x - cx, zone.y - cy, zone.w, zone.h);
+    }
+    for (const zone of level.gravityZones || []) {
+      ctx.fillStyle = 'rgba(139,92,246,0.24)';
+      ctx.fillRect(zone.x - cx, zone.y - cy, zone.w, zone.h);
+    }
+    for (const t of level.teleporters || []) {
+      ctx.shadowBlur = 18;
+      ctx.shadowColor = '#8b5cf6';
+      ctx.fillStyle = '#8b5cf6';
+      ctx.fillRect(t.x - cx, t.y - cy, t.w, t.h);
     }
 
     const hazardColor = settings.highContrastHazards ? '#ff3300' : '#ff0077';
@@ -166,6 +224,17 @@ export class Renderer {
     if (effects.flash > 0) {
       ctx.fillStyle = `rgba(255, 70, 120, ${Math.min(0.35, effects.flash)})`;
       ctx.fillRect(0, 0, this.width, this.height);
+    }
+
+    if (this.debug) {
+      ctx.shadowBlur = 0;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#ffffff';
+      ctx.strokeRect(player.pos.x - cx, player.pos.y - cy, player.w, player.h);
+      ctx.strokeStyle = '#ff0077';
+      for (const h of level.hazards) ctx.strokeRect(h.x - cx, h.y - cy, h.w, h.h);
+      ctx.strokeStyle = '#ffdd88';
+      for (const e of enemies) if (e.alive) ctx.strokeRect(e.x - cx, e.y - cy, e.w, e.h);
     }
   }
 }

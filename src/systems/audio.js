@@ -5,6 +5,8 @@
     this.musicOsc = null;
     this.musicGain = null;
     this.masterGain = null;
+    this.musicTimer = null;
+    this.musicStep = 0;
   }
 
   ensureContext() {
@@ -35,11 +37,24 @@
     this.musicOsc.connect(this.musicGain);
     this.musicGain.connect(this.masterGain);
     this.musicOsc.start();
+    const notes = [110, 147, 165, 220, 196, 165, 147, 123];
+    this.musicTimer = window.setInterval(() => {
+      if (!this.ctx || !this.musicOsc) return;
+      const note = notes[this.musicStep++ % notes.length];
+      this.musicOsc.frequency.setTargetAtTime(note, this.ctx.currentTime, 0.03);
+    }, 420);
+  }
+
+  resume() {
+    this.ensureContext();
+    if (this.ctx?.state === 'suspended') this.ctx.resume().catch(() => {});
   }
 
   stopMusic() {
     if (!this.musicOsc) return;
     this.musicOsc.stop();
+    if (this.musicTimer) window.clearInterval(this.musicTimer);
+    this.musicTimer = null;
     this.musicOsc.disconnect();
     this.musicGain.disconnect();
     this.musicOsc = null;

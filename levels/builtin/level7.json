@@ -1,0 +1,21 @@
+{
+  "levelName": "Warp Relay",
+  "meta": { "title": "Warp Relay", "parTime": 58, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "platforms": [
+    { "x": 0, "y": 480, "w": 300, "h": 40, "color": "#1a1a24" },
+    { "x": 560, "y": 360, "w": 260, "h": 40, "color": "#1a1a24" },
+    { "x": 1040, "y": 260, "w": 360, "h": 40, "color": "#1a1a24" }
+  ],
+  "teleporters": [
+    { "id": "warp-a", "target": "warp-b", "x": 250, "y": 420, "w": 36, "h": 60 },
+    { "id": "warp-b", "target": "warp-a", "x": 600, "y": 300, "w": 36, "h": 60 },
+    { "id": "warp-c", "target": "warp-d", "x": 800, "y": 300, "w": 36, "h": 60 },
+    { "id": "warp-d", "target": "warp-c", "x": 1100, "y": 200, "w": 36, "h": 60 }
+  ],
+  "hazards": [{ "x": 300, "y": 540, "w": 740, "h": 100 }],
+  "goals": [{ "x": 1340, "y": 180, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 1080, "y": 212, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 590, "y": 320, "w": 18, "h": 18 }, { "x": 830, "y": 260, "w": 18, "h": 18 }, { "x": 1180, "y": 160, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l7-pat", "type": "patroller", "x": 1160, "y": 226, "w": 34, "h": 34, "range": 120 }]
+}

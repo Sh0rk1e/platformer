@@ -3,10 +3,11 @@ import { formatTime, gradeRun, overlaps } from './utils.js';
 import { Player } from '../entities/player.js';
 import { Effects } from '../entities/effects.js';
 import { spawnEnemies, updateEnemies, updateProjectiles } from '../entities/enemy.js';
-import { normalizeLevel, enemyRect } from '../systems/level.js';
+import { normalizeLevel, enemyRect, collisionPlatforms, updateMovingPlatforms, updateFragilePlatforms } from '../systems/level.js';
 import { SaveStore } from '../systems/storage.js';
 import { AudioManager } from '../systems/audio.js';
 import { Renderer } from '../render/renderer.js';
+import { STORY } from '../systems/story.js';
 
 const FIXED_STEP = 1000 / 60;
 
@@ -33,13 +34,28 @@ export class Game {
     this.deaths = 0;
     this.runCollectibles = 0;
     this.summary = null;
+    this.pausedAtMs = 0;
+    this.pausedTotalMs = 0;
+    this.toastUntil = 0;
+    this.storySeen = new Set();
+    this.cinematicKey = null;
+    this.cinematicSlide = 0;
+    this.cinematicTimer = null;
+    this.cinematicDone = null;
 
     this.accumulator = 0;
     this.lastTs = performance.now();
   }
 
   async start() {
-    await this.loadManifest();
+    try {
+      await this.loadManifest();
+    } catch (error) {
+      this.hud.levelList.textContent = 'Unable to load levels. Run this folder through a local web server.';
+      console.error(error);
+      requestAnimationFrame((ts) => this.frame(ts));
+      return;
+    }
     this.bootstrapUnlocks();
     this.buildMenu();
     this.bindUI();
@@ -61,16 +77,28 @@ export class Game {
 
   bindUI() {
     this.hud.pauseBtn.onclick = () => {
-      this.state = this.state === 'paused' ? 'playing' : 'paused';
+      if (!this.level) return;
+      this.setState(this.state === 'paused' ? 'playing' : 'paused');
       this.renderOverlay();
     };
 
     this.hud.resumeBtn.onclick = () => {
-      this.state = 'playing';
+      if (!this.level) return;
+      this.setState('playing');
       this.renderOverlay();
     };
 
     this.hud.restartBtn.onclick = () => this.resetCurrentLevel();
+    this.hud.menuBtn.onclick = () => this.goToMenu();
+    this.hud.resetSaveBtn.onclick = () => {
+      if (!confirm('Reset all progress and settings?')) return;
+      localStorage.removeItem('neon-pulse-save-v2');
+      window.location.reload();
+    };
+    this.hud.nextBtn.onclick = () => this.advanceAfterCompletion();
+    this.hud.overlayMenuBtn.onclick = () => this.goToMenu();
+    this.hud.cinematicNext.onclick = () => this.advanceCinematic();
+    this.hud.cinematicSkip.onclick = () => this.finishCinematic();
 
     this.hud.musicVol.oninput = () => this.updateSettings({ musicVol: Number(this.hud.musicVol.value) });
     this.hud.sfxVol.oninput = () => this.updateSettings({ sfxVol: Number(this.hud.sfxVol.value) });
@@ -114,7 +142,9 @@ export class Game {
 
     this.campaign.forEach((f, i) => {
       const state = this.save.ensureLevel(f, i === 0);
-      makeBtn(`LEVEL ${i + 1}: ${f.replace('.json', '')}`, f, !state.unlocked, i, false);
+      const bestTime = state.bestTime == null ? '' : ` · ${formatTime(state.bestTime)}`;
+      const stats = state.completed ? ` · ${state.bestGrade || 'D'} · ${state.maxCollectibles} shards${bestTime}` : '';
+      makeBtn(`LEVEL ${i + 1}: ${f.replace('.json', '')}${stats}`, f, !state.unlocked, i, false);
     });
 
     const bonusId = this.manifest.bonus?.[0];
@@ -130,9 +160,16 @@ export class Game {
   }
 
   async loadLevelById(id, { isBonus = false } = {}) {
-    const res = await fetch(`./levels/builtin/${id}`);
-    const raw = await res.json();
-    this.level = normalizeLevel(raw, id);
+    try {
+      const res = await fetch(`./levels/builtin/${id}`);
+      if (!res.ok) throw new Error(`Could not load ${id} (${res.status})`);
+      const raw = await res.json();
+      this.level = normalizeLevel(raw, id);
+    } catch (error) {
+      this.showToast(`Could not load ${id}`);
+      console.error(error);
+      return;
+    }
     this.level.isBonus = isBonus;
 
     for (const cp of this.level.checkpoints) cp.active = false;
@@ -143,15 +180,78 @@ export class Game {
     this.projectiles = [];
     this.effects = new Effects();
 
-    this.levelStartMs = performance.now();
+    this.levelStartMs = 0;
     this.deaths = 0;
     this.runCollectibles = 0;
     this.summary = null;
 
-    this.state = 'playing';
+    this.pausedAtMs = 0;
+    this.pausedTotalMs = 0;
+    const levelKey = id.replace('.json', '');
+    const storyKey = !this.storySeen.has('intro') && levelKey === 'level1' ? 'intro' : levelKey;
+    if (STORY[storyKey] && !this.storySeen.has(storyKey)) {
+      this.storySeen.add(storyKey);
+      this.playCinematic(storyKey, () => this.beginLevel());
+    } else {
+      this.beginLevel();
+    }
     this.hud.levelName.textContent = this.level.levelName;
     this.hud.menu.classList.add('hidden');
-    this.renderOverlay(`ENTERING ${this.level.levelName}`);
+  }
+
+  beginLevel() {
+    this.levelStartMs = performance.now();
+    this.setState('playing');
+    this.hud.cinematic.classList.add('hidden');
+    this.showToast(`Entering ${this.level.levelName}`);
+  }
+
+  playCinematic(key, done) {
+    const sequence = STORY[key];
+    if (!sequence) return done?.();
+    if (this.cinematicTimer) window.clearTimeout(this.cinematicTimer);
+    this.cinematicKey = key;
+    this.cinematicSlide = 0;
+    this.cinematicDone = done;
+    this.setState('cinematic');
+    this.hud.overlay.classList.add('hidden');
+    this.hud.cinematic.classList.remove('hidden');
+    this.renderCinematic();
+    this.cinematicTimer = window.setTimeout(() => this.advanceCinematic(), sequence.slideDuration || 9000);
+  }
+
+  renderCinematic() {
+    const sequence = STORY[this.cinematicKey];
+    const slide = sequence.slides[this.cinematicSlide];
+    this.hud.cinematic.style.setProperty('--cinematic-accent', sequence.accent);
+    this.hud.cinematicKicker.textContent = slide.kicker;
+    this.hud.cinematicTitle.textContent = slide.title;
+    this.hud.cinematicText.textContent = slide.text;
+    this.hud.cinematicArt.dataset.art = slide.art;
+    this.hud.cinematicProgress.style.setProperty('--progress', `${((this.cinematicSlide + 1) / sequence.slides.length) * 100}%`);
+    this.hud.cinematicNext.textContent = this.cinematicSlide === sequence.slides.length - 1 ? 'Enter the run' : 'Continue';
+  }
+
+  advanceCinematic() {
+    if (this.state !== 'cinematic') return;
+    const sequence = STORY[this.cinematicKey];
+    if (this.cinematicSlide < sequence.slides.length - 1) {
+      this.cinematicSlide += 1;
+      this.renderCinematic();
+      if (this.cinematicTimer) window.clearTimeout(this.cinematicTimer);
+      this.cinematicTimer = window.setTimeout(() => this.advanceCinematic(), sequence.slideDuration || 9000);
+    } else {
+      this.finishCinematic();
+    }
+  }
+
+  finishCinematic() {
+    if (this.cinematicTimer) window.clearTimeout(this.cinematicTimer);
+    this.cinematicTimer = null;
+    this.hud.cinematic.classList.add('hidden');
+    const done = this.cinematicDone;
+    this.cinematicDone = null;
+    done?.();
   }
 
   resetCurrentLevel() {
@@ -161,7 +261,7 @@ export class Game {
   }
 
   goToMenu() {
-    this.state = 'menu';
+    this.setState('menu');
     this.level = null;
     this.player = null;
     this.enemies = [];
@@ -174,6 +274,29 @@ export class Game {
     this.hud.health.textContent = '5/5';
     this.hud.shards.textContent = '0/0';
     this.hud.dash.textContent = '0/100';
+    this.hud.toast.classList.add('hidden');
+  }
+
+  setState(next) {
+    if (this.state === next) return;
+    if (next === 'paused') this.pausedAtMs = performance.now();
+    if (this.state === 'paused' && next !== 'paused' && this.pausedAtMs) {
+      this.pausedTotalMs += performance.now() - this.pausedAtMs;
+      this.pausedAtMs = 0;
+    }
+    this.state = next;
+  }
+
+  activeElapsedSec() {
+    const paused = this.pausedTotalMs + (this.state === 'paused' && this.pausedAtMs
+      ? performance.now() - this.pausedAtMs : 0);
+    return Math.max(0, (performance.now() - this.levelStartMs - paused) / 1000);
+  }
+
+  showToast(message, duration = 2200) {
+    this.hud.toast.textContent = message;
+    this.hud.toast.classList.remove('hidden');
+    this.toastUntil = performance.now() + duration;
   }
 
   frame(ts) {
@@ -196,9 +319,18 @@ export class Game {
     this.controlTransitions();
 
     if (this.input.tap('Escape')) {
-      if (this.state === 'playing') this.state = 'paused';
-      else if (this.state === 'paused') this.state = 'playing';
+      if (this.state === 'playing') this.setState('paused');
+      else if (this.state === 'paused') this.setState('playing');
       this.renderOverlay();
+    }
+
+    if (this.input.tap('F3')) {
+      this.showToast(`Debug mode ${this.renderer.toggleDebug() ? 'on' : 'off'}`);
+    }
+
+    if (this.state === 'cinematic') {
+      if (this.input.tap('Enter') || this.input.tap('Space')) this.advanceCinematic();
+      return;
     }
 
     if (this.state !== 'playing' || !this.level || !this.player) return;
@@ -208,8 +340,11 @@ export class Game {
     this.player.update(this.input, this.level, dt);
     this.handleWorldInteractions();
 
-    updateEnemies(this.enemies, this.level.platforms, this.player, dt, this.projectiles);
-    updateProjectiles(this.projectiles, dt);
+    updateMovingPlatforms(this.level, dt);
+    updateFragilePlatforms(this.level, this.player, dt);
+    const platforms = collisionPlatforms(this.level);
+    updateEnemies(this.enemies, platforms, this.player, dt, this.projectiles);
+    updateProjectiles(this.projectiles, dt, platforms);
 
     this.renderer.updateCamera(this.player, dt, this.save.data.settings.reducedShake);
     this.effects.update(dt);
@@ -273,8 +408,39 @@ export class Game {
       if (t.used) continue;
       if (overlaps(p, t)) {
         t.used = true;
-        if (t.type === 'message') this.renderOverlay(t.text || 'Triggered');
+        if (t.type === 'message') this.showToast(t.text || 'Triggered');
       }
+    }
+
+    for (const s of this.level.switches) {
+      if (s.active || !overlaps(p, s)) continue;
+      s.active = true;
+      const door = this.level.doors.find((d) => d.id === s.targetDoor);
+      if (door) door.open = true;
+      this.effects.burst(s, '#00ff88', 10);
+      this.showToast(s.text || 'Access granted');
+    }
+
+    for (const pad of this.level.bouncePads) {
+      if (overlaps(p, pad) && this.player.vel.y >= 0 && p.y + p.h <= pad.y + 16) {
+        this.player.vel.y = pad.force || -17;
+        this.effects.burst(pad, '#00f2ff', 8);
+      }
+    }
+
+    for (const zone of this.level.boostZones) {
+      if (overlaps(p, zone)) this.player.vel.x = (zone.direction || 1) * (zone.speed || 14);
+    }
+
+    for (const teleporter of this.level.teleporters) {
+      if (this.player.teleportCooldown > 0 || !overlaps(p, teleporter)) continue;
+      const target = this.level.teleporters.find((t) => t.id === teleporter.target);
+      if (!target) continue;
+      this.player.pos.x = target.x;
+      this.player.pos.y = target.y - this.player.h - 4;
+      this.player.teleportCooldown = 30;
+      this.showToast('Warp complete');
+      this.effects.burst(target, '#8b5cf6', 12);
     }
 
     for (const g of this.level.goals) {
@@ -310,7 +476,7 @@ export class Game {
     if (this.state !== 'playing') return;
 
     const id = this.level.meta.id;
-    const timeSec = (performance.now() - this.levelStartMs) / 1000;
+    const timeSec = this.activeElapsedSec();
     const totalCollectibles = this.level.collectibles.length;
     const grade = gradeRun({
       timeSec,
@@ -327,7 +493,7 @@ export class Game {
       grade
     });
 
-    this.save.addCollectibles(this.runCollectibles);
+    this.save.addCollectibles(id, this.level.collectibles);
 
     const campaignIdx = this.campaign.indexOf(id);
     if (campaignIdx >= 0 && campaignIdx < this.campaign.length - 1) {
@@ -341,10 +507,12 @@ export class Game {
     this.summary = { id, timeSec, deaths: this.deaths, collected: this.runCollectibles, totalCollectibles, grade };
 
     if (!this.level.isBonus && campaignIdx === this.campaign.length - 1) {
-      this.state = 'gameOver';
-      this.renderCampaignSummary();
+      this.playCinematic('ending', () => {
+        this.setState('gameOver');
+        this.renderCampaignSummary();
+      });
     } else {
-      this.state = 'levelComplete';
+      this.setState('levelComplete');
       this.renderOverlay(`${this.level.levelName} COMPLETE | Grade ${grade}`);
     }
 
@@ -379,13 +547,18 @@ export class Game {
 
     if (this.state === 'paused') {
       this.hud.overlayText.innerHTML = '<h2>Paused</h2><p>Esc to continue</p>';
+      this.hud.overlayActions.classList.add('hidden');
     } else if (this.state === 'levelComplete') {
       this.hud.overlayText.innerHTML = `
         <h2>Level Complete</h2>
         <p>${this.summary ? `Grade ${this.summary.grade}` : ''}</p>
         <p>Press Enter for next level or M for menu</p>
       `;
+      this.hud.overlayActions.classList.remove('hidden');
+      this.hud.nextBtn.classList.remove('hidden');
     } else if (this.state === 'gameOver') {
+      this.hud.overlayActions.classList.remove('hidden');
+      this.hud.nextBtn.classList.add('hidden');
       return;
     } else if (message) {
       this.hud.overlayText.innerHTML = `<h2>${message}</h2>`;
@@ -395,14 +568,13 @@ export class Game {
   }
 
   controlTransitions() {
+    if (this.state === 'playing' && this.input.tap('KeyM')) {
+      this.goToMenu();
+      return;
+    }
+
     if (this.state === 'levelComplete' && this.input.tap('Enter')) {
-      const current = this.campaign.indexOf(this.level.meta.id);
-      if (current >= 0 && current < this.campaign.length - 1) {
-        this.levelIndex = current + 1;
-        this.loadLevelById(this.campaign[this.levelIndex]);
-      } else {
-        this.goToMenu();
-      }
+      this.advanceAfterCompletion();
     }
 
     if ((this.state === 'levelComplete' || this.state === 'gameOver') && this.input.tap('KeyM')) {
@@ -414,7 +586,22 @@ export class Game {
     }
   }
 
+  advanceAfterCompletion() {
+    if (this.state !== 'levelComplete') return;
+    const current = this.campaign.indexOf(this.level.meta.id);
+    if (current >= 0 && current < this.campaign.length - 1) {
+      this.levelIndex = current + 1;
+      this.loadLevelById(this.campaign[this.levelIndex]);
+    } else {
+      this.goToMenu();
+    }
+  }
+
   render() {
+    if (this.toastUntil && performance.now() >= this.toastUntil) {
+      this.hud.toast.classList.add('hidden');
+      this.toastUntil = 0;
+    }
     if (this.state === 'menu' && !this.level) {
       this.renderer.beginFrame();
       this.renderer.endFrame();
@@ -426,7 +613,7 @@ export class Game {
       this.renderer.drawWorld(this.level, this.player, this.enemies, this.projectiles, this.effects, this.save.data.settings);
       this.renderer.endFrame();
 
-      const elapsedSec = this.levelStartMs ? (performance.now() - this.levelStartMs) / 1000 : 0;
+      const elapsedSec = this.levelStartMs ? this.activeElapsedSec() : 0;
       this.hud.timer.textContent = formatTime(elapsedSec);
       this.hud.deaths.textContent = String(this.deaths);
       this.hud.health.textContent = `${this.player.health}/${this.player.healthMax}`;

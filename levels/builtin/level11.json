@@ -1,0 +1,14 @@
+{
+  "levelName": "Pulse Foundry",
+  "meta": { "title": "Pulse Foundry", "parTime": 68, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "bouncePads": [{ "x": 200, "y": 456, "w": 40, "h": 24, "force": -18 }, { "x": 640, "y": 376, "w": 40, "h": 24, "force": -17 }],
+  "doors": [{ "id": "foundry-door", "x": 1120, "y": 240, "w": 160, "h": 40 }],
+  "switches": [{ "id": "foundry-switch", "x": 940, "y": 272, "w": 24, "h": 48, "targetDoor": "foundry-door", "text": "Foundry locks released." }],
+  "platforms": [{ "x": 0, "y": 480, "w": 260, "h": 40, "color": "#1a1a24" }, { "x": 460, "y": 400, "w": 220, "h": 40, "color": "#1a1a24" }, { "x": 900, "y": 320, "w": 500, "h": 40, "color": "#1a1a24" }, { "x": 1120, "y": 240, "w": 160, "h": 40, "doorId": "foundry-door", "color": "#ff0077" }],
+  "hazards": [{ "x": 260, "y": 540, "w": 640, "h": 100 }],
+  "goals": [{ "x": 1360, "y": 240, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 940, "y": 272, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 500, "y": 360, "w": 18, "h": 18 }, { "x": 960, "y": 280, "w": 18, "h": 18 }, { "x": 1180, "y": 200, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l11-pat", "type": "patroller", "x": 1000, "y": 286, "w": 34, "h": 34, "range": 160 }]
+}

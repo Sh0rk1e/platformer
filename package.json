@@ -1,0 +1,8 @@
+{
+  "name": "neon-pulse-platformer",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test"
+  }
+}

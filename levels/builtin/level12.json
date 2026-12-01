@@ -1,0 +1,13 @@
+{
+  "levelName": "Orbit Breaker",
+  "meta": { "title": "Orbit Breaker", "parTime": 72, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "platforms": [{ "x": 0, "y": 480, "w": 260, "h": 40, "color": "#1a1a24" }, { "x": 620, "y": 360, "w": 260, "h": 40, "color": "#1a1a24" }, { "x": 1180, "y": 260, "w": 360, "h": 40, "color": "#1a1a24" }],
+  "gravityZones": [{ "x": 240, "y": 40, "w": 520, "h": 420, "scale": 0.3 }, { "x": 900, "y": 40, "w": 300, "h": 360, "scale": 1.7 }],
+  "teleporters": [{ "id": "orbit-a", "target": "orbit-b", "x": 220, "y": 420, "w": 36, "h": 60 }, { "id": "orbit-b", "target": "orbit-a", "x": 680, "y": 300, "w": 36, "h": 60 }],
+  "hazards": [{ "x": 260, "y": 540, "w": 920, "h": 100 }],
+  "goals": [{ "x": 1500, "y": 180, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 1220, "y": 212, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 300, "y": 360, "w": 18, "h": 18 }, { "x": 730, "y": 320, "w": 18, "h": 18 }, { "x": 1280, "y": 220, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l12-jump", "type": "jumper", "x": 740, "y": 326, "w": 34, "h": 34, "range": 100 }]
+}

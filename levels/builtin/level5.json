@@ -1,0 +1,21 @@
+{
+  "levelName": "Bounce Theory",
+  "meta": { "title": "Bounce Theory", "parTime": 55, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 500 },
+  "platforms": [
+    { "x": 0, "y": 560, "w": 220, "h": 40, "color": "#1a1a24" },
+    { "x": 360, "y": 430, "w": 220, "h": 40, "color": "#1a1a24" },
+    { "x": 720, "y": 330, "w": 240, "h": 40, "color": "#1a1a24" },
+    { "x": 1120, "y": 230, "w": 300, "h": 40, "color": "#1a1a24" }
+  ],
+  "bouncePads": [
+    { "x": 180, "y": 536, "w": 40, "h": 24, "force": -18 },
+    { "x": 540, "y": 406, "w": 40, "h": 24, "force": -17 },
+    { "x": 920, "y": 306, "w": 40, "h": 24, "force": -16 }
+  ],
+  "hazards": [{ "x": 220, "y": 600, "w": 900, "h": 60 }],
+  "goals": [{ "x": 1340, "y": 150, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 760, "y": 282, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 410, "y": 390, "w": 18, "h": 18 }, { "x": 770, "y": 290, "w": 18, "h": 18 }, { "x": 1190, "y": 190, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l5-jump", "type": "jumper", "x": 780, "y": 294, "w": 34, "h": 34, "range": 80 }]
+}

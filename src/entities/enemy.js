@@ -59,7 +59,7 @@ export const updateEnemies = (enemies, platforms, player, dt, projectilesOut) =>
   }
 };
 
-export const updateProjectiles = (projectiles, dt, boundsW = 6000) => {
+export const updateProjectiles = (projectiles, dt, platforms = [], boundsW = 6000) => {
   for (let i = projectiles.length - 1; i >= 0; i--) {
     const p = projectiles[i];
     if (!p.alive) {
@@ -67,6 +67,8 @@ export const updateProjectiles = (projectiles, dt, boundsW = 6000) => {
       continue;
     }
     p.x += p.vx * dt;
-    if (p.x < -200 || p.x > boundsW) projectiles.splice(i, 1);
+    if (platforms.some((platform) => overlaps(p, platform)) || p.x < -200 || p.x > boundsW) {
+      projectiles.splice(i, 1);
+    }
   }
 };

@@ -8,7 +8,14 @@
     { "x": 800, "y": 480, "w": 200, "h": 40, "color": "#1a1a24" },
     { "x": 1200, "y": 320, "w": 200, "h": 40, "color": "#1a1a24" },
     { "x": 1600, "y": 480, "w": 200, "h": 40, "color": "#1a1a24" },
-    { "x": 200, "y": 640, "w": 1400, "h": 40, "color": "#1a1a24" }
+    { "x": 200, "y": 640, "w": 1400, "h": 40, "color": "#1a1a24" },
+    { "x": 1400, "y": 400, "w": 200, "h": 40, "color": "#ff0077", "doorId": "final-gate" }
+  ],
+  "doors": [
+    { "id": "final-gate", "x": 1400, "y": 400, "w": 200, "h": 40 }
+  ],
+  "switches": [
+    { "id": "final-switch", "x": 1010, "y": 430, "w": 24, "h": 40, "targetDoor": "final-gate", "text": "Final gate opened." }
   ],
   "hazards": [
     { "x": 200, "y": 600, "w": 1400, "h": 40 },

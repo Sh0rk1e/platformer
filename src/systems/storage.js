@@ -9,7 +9,8 @@ const defaultData = () => ({
     reducedShake: false,
     highContrastHazards: false
   },
-  totalCollectibles: 0
+    totalCollectibles: 0,
+    collectedCollectibles: {}
 });
 
 export class SaveStore {
@@ -27,8 +28,15 @@ export class SaveStore {
         ...defaultData(),
         ...parsed,
         settings: { ...defaultData().settings, ...(parsed.settings || {}) },
-        levels: parsed.levels || {}
+        levels: parsed.levels || {},
+        collectedCollectibles: parsed.collectedCollectibles || {}
       };
+      if (!parsed.collectedCollectibles && Number(parsed.totalCollectibles) > 0) {
+        for (let i = 0; i < Number(parsed.totalCollectibles); i++) {
+          this.data.collectedCollectibles[`legacy:${i}`] = true;
+        }
+      }
+      this.data.totalCollectibles = Object.keys(this.data.collectedCollectibles).length;
     } catch {
       this.data = defaultData();
     }
@@ -73,8 +81,13 @@ export class SaveStore {
     this.persist();
   }
 
-  addCollectibles(count) {
-    this.data.totalCollectibles += count;
+  addCollectibles(levelId, collectibles) {
+    for (const collectible of collectibles) {
+      if (collectible.collected && collectible.id) {
+        this.data.collectedCollectibles[`${levelId}:${collectible.id}`] = true;
+      }
+    }
+    this.data.totalCollectibles = Object.keys(this.data.collectedCollectibles).length;
     this.persist();
   }
 }

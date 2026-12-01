@@ -1,0 +1,16 @@
+{
+  "levelName": "Pendulum City",
+  "meta": { "title": "Pendulum City", "parTime": 70, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "platforms": [{ "x": 0, "y": 480, "w": 260, "h": 40, "color": "#1a1a24" }, { "x": 1280, "y": 260, "w": 360, "h": 40, "color": "#1a1a24" }],
+  "movingPlatforms": [
+    { "x": 300, "y": 430, "w": 160, "h": 24, "axis": "y", "distance": 110, "speed": 0.025 },
+    { "x": 600, "y": 350, "w": 160, "h": 24, "axis": "x", "distance": 120, "speed": 0.03 },
+    { "x": 920, "y": 300, "w": 160, "h": 24, "axis": "y", "distance": 100, "speed": 0.027 }
+  ],
+  "hazards": [{ "x": 260, "y": 540, "w": 1020, "h": 100 }],
+  "goals": [{ "x": 1560, "y": 180, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 940, "y": 252, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 350, "y": 360, "w": 18, "h": 18 }, { "x": 650, "y": 280, "w": 18, "h": 18 }, { "x": 970, "y": 240, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l10-shot", "type": "shooter", "x": 1350, "y": 226, "w": 34, "h": 34 }]
+}

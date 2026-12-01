@@ -1,0 +1,20 @@
+{
+  "levelName": "Gravity Well",
+  "meta": { "title": "Gravity Well", "parTime": 60, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "platforms": [
+    { "x": 0, "y": 480, "w": 280, "h": 40, "color": "#1a1a24" },
+    { "x": 380, "y": 360, "w": 220, "h": 40, "color": "#1a1a24" },
+    { "x": 700, "y": 520, "w": 220, "h": 40, "color": "#1a1a24" },
+    { "x": 1040, "y": 380, "w": 360, "h": 40, "color": "#1a1a24" }
+  ],
+  "gravityZones": [
+    { "x": 260, "y": 80, "w": 400, "h": 380, "scale": 0.35 },
+    { "x": 920, "y": 80, "w": 260, "h": 360, "scale": 1.8 }
+  ],
+  "hazards": [{ "x": 280, "y": 600, "w": 420, "h": 80 }],
+  "goals": [{ "x": 1360, "y": 300, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 1080, "y": 332, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 430, "y": 320, "w": 18, "h": 18 }, { "x": 730, "y": 480, "w": 18, "h": 18 }, { "x": 1220, "y": 340, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l6-shot", "type": "shooter", "x": 1120, "y": 346, "w": 34, "h": 34 }]
+}

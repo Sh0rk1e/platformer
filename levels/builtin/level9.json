@@ -1,0 +1,16 @@
+{
+  "levelName": "Glass Run",
+  "meta": { "title": "Glass Run", "parTime": 62, "collectibleTarget": 3 },
+  "spawnPoint": { "x": 70, "y": 420 },
+  "platforms": [{ "x": 0, "y": 480, "w": 220, "h": 40, "color": "#1a1a24" }, { "x": 1160, "y": 300, "w": 300, "h": 40, "color": "#1a1a24" }],
+  "fragilePlatforms": [
+    { "id": "glass-1", "x": 300, "y": 430, "w": 180, "h": 24, "breakDelay": 42 },
+    { "id": "glass-2", "x": 560, "y": 380, "w": 180, "h": 24, "breakDelay": 42 },
+    { "id": "glass-3", "x": 820, "y": 330, "w": 180, "h": 24, "breakDelay": 42 }
+  ],
+  "hazards": [{ "x": 220, "y": 540, "w": 940, "h": 100 }],
+  "goals": [{ "x": 1400, "y": 220, "w": 40, "h": 80 }],
+  "checkpoints": [{ "x": 840, "y": 282, "w": 24, "h": 48 }],
+  "collectibles": [{ "x": 350, "y": 390, "w": 18, "h": 18 }, { "x": 610, "y": 340, "w": 18, "h": 18 }, { "x": 880, "y": 290, "w": 18, "h": 18 }],
+  "enemies": [{ "id": "l9-jump", "type": "jumper", "x": 870, "y": 296, "w": 34, "h": 34, "range": 80 }]
+}
