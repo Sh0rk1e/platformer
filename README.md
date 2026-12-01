@@ -12,6 +12,12 @@ python -m http.server 8000
 
 Then open `http://localhost:8000/` from this directory.
 
+## GitHub Pages
+
+The repository includes an automatic Pages deployment workflow. After GitHub finishes the workflow, the game will be available at:
+
+`https://sh0rk1e.github.io/platformer/`
+
 ## Controls
 
 - Move: `A/D` or arrow keys
