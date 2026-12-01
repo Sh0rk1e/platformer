@@ -1,4 +1,4 @@
-﻿const SAVE_KEY = 'neon-pulse-save-v2';
+const SAVE_KEY = 'neon-pulse-save-v2';
 
 const defaultData = () => ({
   levels: {},
@@ -43,7 +43,11 @@ export class SaveStore {
   }
 
   persist() {
-    localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
+    try {
+      localStorage.setItem(SAVE_KEY, JSON.stringify(this.data));
+    } catch {
+      // Private browsing or quota restrictions should not crash gameplay.
+    }
   }
 
   ensureLevel(id, unlocked = false) {

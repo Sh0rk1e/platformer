@@ -1,4 +1,6 @@
-﻿import { clamp, overlaps } from '../core/utils.js';
+import { clamp, overlaps } from '../core/utils.js';
+
+import { collisionPlatforms } from '../systems/level.js';
 
 export class Player {
   constructor(spawn) {
@@ -33,6 +35,8 @@ export class Player {
 
     this.lastSafeCheckpoint = { ...spawn };
     this.teleportCooldown = 0;
+    this.supportPlatform = null;
+    this.supportPlatformPos = null;
   }
 
   rect() {
@@ -45,6 +49,8 @@ export class Player {
     this.vel.x = 0;
     this.vel.y = 0;
     this.isDashing = false;
+    this.supportPlatform = null;
+    this.supportPlatformPos = null;
     this.jumpsUsed = 0;
     this.health = this.healthMax;
     this.iFrames = 40;
@@ -66,9 +72,13 @@ export class Player {
       && this.pos.y < zone.y + zone.h && this.pos.y + this.h > zone.y
     ));
     const gravityScale = gravityZone?.scale || 1;
-    const platforms = level.platforms
-      .filter((p) => !p.doorId || level.doors?.find((d) => d.id === p.doorId)?.open)
-      .concat(level.movingPlatforms || []);
+    const platforms = collisionPlatforms(level);
+    if (this.supportPlatform && platforms.includes(this.supportPlatform)) {
+      const previous = this.supportPlatformPos || this.supportPlatform;
+      this.pos.x += this.supportPlatform.x - previous.x;
+      this.pos.y += this.supportPlatform.y - previous.y;
+      this.supportPlatformPos = { x: this.supportPlatform.x, y: this.supportPlatform.y };
+    }
     this.iFrames = Math.max(0, this.iFrames - dt);
     this.dashEnergy = clamp(this.dashEnergy + 0.35 * dt, 0, this.dashMax);
 
@@ -117,6 +127,10 @@ export class Player {
     this.solve(platforms, 'x');
     this.pos.y += this.vel.y * dt;
     this.solve(platforms, 'y');
+    if (!this.grounded) {
+      this.supportPlatform = null;
+      this.supportPlatformPos = null;
+    }
 
     if (this.jumpBuffer > 0) {
       if (this.coyote > 0) {
@@ -167,7 +181,11 @@ export class Player {
         const overlapY = (self.y + self.h * 0.5 < p.y + p.h * 0.5)
           ? p.y - (self.y + self.h)
           : p.y + p.h - self.y;
-        if (this.vel.y > 0) this.grounded = true;
+        if (this.vel.y > 0) {
+          this.grounded = true;
+          this.supportPlatform = p;
+          this.supportPlatformPos = { x: p.x, y: p.y };
+        }
         this.pos.y += overlapY;
         this.vel.y = 0;
         self.y = this.pos.y;

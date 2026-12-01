@@ -1,4 +1,4 @@
-﻿import { Input } from './input.js';
+import { Input } from './input.js';
 import { formatTime, gradeRun, overlaps } from './utils.js';
 import { Player } from '../entities/player.js';
 import { Effects } from '../entities/effects.js';
@@ -337,10 +337,10 @@ export class Game {
 
     if (this.input.tap('KeyR')) this.resetCurrentLevel();
 
+    updateMovingPlatforms(this.level, dt);
     this.player.update(this.input, this.level, dt);
     this.handleWorldInteractions();
 
-    updateMovingPlatforms(this.level, dt);
     updateFragilePlatforms(this.level, this.player, dt);
     const platforms = collisionPlatforms(this.level);
     updateEnemies(this.enemies, platforms, this.player, dt, this.projectiles);
@@ -529,14 +529,25 @@ export class Game {
       ? (completed.reduce((sum, x) => sum + (x.state.minDeaths ?? 0), 0) / completed.length).toFixed(1)
       : '0.0';
 
-    this.hud.overlayText.innerHTML = `
-      <h2>Campaign Complete</h2>
-      <p>Levels cleared: ${completed.length}/${this.campaign.length}</p>
-      <p>Total shards: ${this.save.data.totalCollectibles}</p>
-      <p>Average best deaths: ${avgDeaths}</p>
-      <p>Press Enter to return to menu</p>
-    `;
+    this.setOverlayContent('Campaign Complete', [
+      `Levels cleared: ${completed.length}/${this.campaign.length}`,
+      `Total shards: ${this.save.data.totalCollectibles}`,
+      `Average best deaths: ${avgDeaths}`,
+      'Press Enter to return to menu'
+    ]);
     this.hud.overlay.classList.remove('hidden');
+  }
+
+  setOverlayContent(title, lines = []) {
+    this.hud.overlayText.replaceChildren();
+    const heading = document.createElement('h2');
+    heading.textContent = title;
+    this.hud.overlayText.appendChild(heading);
+    for (const line of lines) {
+      const paragraph = document.createElement('p');
+      paragraph.textContent = line;
+      this.hud.overlayText.appendChild(paragraph);
+    }
   }
 
   renderOverlay(message) {
@@ -546,14 +557,13 @@ export class Game {
     }
 
     if (this.state === 'paused') {
-      this.hud.overlayText.innerHTML = '<h2>Paused</h2><p>Esc to continue</p>';
+      this.setOverlayContent('Paused', ['Esc to continue']);
       this.hud.overlayActions.classList.add('hidden');
     } else if (this.state === 'levelComplete') {
-      this.hud.overlayText.innerHTML = `
-        <h2>Level Complete</h2>
-        <p>${this.summary ? `Grade ${this.summary.grade}` : ''}</p>
-        <p>Press Enter for next level or M for menu</p>
-      `;
+      this.setOverlayContent('Level Complete', [
+        this.summary ? `Grade ${this.summary.grade}` : '',
+        'Press Enter for next level or M for menu'
+      ]);
       this.hud.overlayActions.classList.remove('hidden');
       this.hud.nextBtn.classList.remove('hidden');
     } else if (this.state === 'gameOver') {
@@ -561,7 +571,7 @@ export class Game {
       this.hud.nextBtn.classList.add('hidden');
       return;
     } else if (message) {
-      this.hud.overlayText.innerHTML = `<h2>${message}</h2>`;
+      this.setOverlayContent(message);
     }
 
     this.hud.overlay.classList.remove('hidden');

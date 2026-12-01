@@ -1,4 +1,4 @@
-﻿import { lerp } from '../core/utils.js';
+import { lerp } from '../core/utils.js';
 
 export class Renderer {
   constructor(canvas, settings) {
@@ -23,8 +23,14 @@ export class Renderer {
   }
 
   resize() {
-    this.width = this.canvas.width = window.innerWidth;
-    this.height = this.canvas.height = window.innerHeight;
+    const ratio = Math.min(window.devicePixelRatio || 1, 2);
+    this.width = window.innerWidth;
+    this.height = window.innerHeight;
+    this.canvas.style.width = `${this.width}px`;
+    this.canvas.style.height = `${this.height}px`;
+    this.canvas.width = Math.round(this.width * ratio);
+    this.canvas.height = Math.round(this.height * ratio);
+    this.ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
   }
 
   updateCamera(player, dt, reducedShake = false) {

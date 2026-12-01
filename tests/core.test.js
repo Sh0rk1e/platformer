@@ -22,5 +22,28 @@ test('level normalization assigns collectible IDs and validates mechanics', () =
     collectibles: [{ x: 20, y: 20, w: 8, h: 8 }]
   }, 'test.json');
   assert.equal(level.collectibles[0].id, '0');
-  assert.equal(collisionPlatforms(level).length, 2);
+  assert.equal(collisionPlatforms(level).length, 3);
+});
+
+test('closed doors and fragile platforms participate in collision geometry', () => {
+  const level = normalizeLevel({
+    platforms: [{ x: 0, y: 100, w: 100, h: 20, doorId: 'gate' }],
+    doors: [{ id: 'gate', x: 0, y: 100, w: 100, h: 20 }],
+    fragilePlatforms: [{ id: 'glass', x: 120, y: 100, w: 50, h: 10 }]
+  }, 'collision.json');
+  assert.equal(collisionPlatforms(level).some((p) => p.x === 0 && p.y === 100), true);
+  assert.equal(collisionPlatforms(level).some((p) => p.x === 120 && p.y === 100), true);
+  level.doors[0].open = true;
+  level.fragilePlatforms[0].broken = true;
+  assert.equal(collisionPlatforms(level).some((p) => p.x === 0 && p.y === 100), false);
+  assert.equal(collisionPlatforms(level).some((p) => p.x === 120 && p.y === 100), false);
+});
+
+test('level normalization rejects broken references and unsupported enemies', () => {
+  assert.throws(() => normalizeLevel({
+    platforms: [{ x: 0, y: 100, w: 100, h: 20, doorId: 'missing' }]
+  }, 'bad-door.json'), /Unknown door/);
+  assert.throws(() => normalizeLevel({
+    enemies: [{ x: 0, y: 0, w: 20, h: 20, type: 'boss' }]
+  }, 'bad-enemy.json'), /Unsupported enemy type/);
 });

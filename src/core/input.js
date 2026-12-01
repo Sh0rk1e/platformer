@@ -1,4 +1,4 @@
-﻿const BLOCKED_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
+const BLOCKED_KEYS = new Set(['Space', 'ArrowUp', 'ArrowDown', 'ArrowLeft', 'ArrowRight']);
 
 export class Input {
   constructor() {
@@ -15,6 +15,10 @@ export class Input {
     window.addEventListener('keyup', (e) => {
       if (BLOCKED_KEYS.has(e.code)) e.preventDefault();
       this.held[e.code] = false;
+    });
+    window.addEventListener('blur', () => this.reset());
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) this.reset();
     });
   }
 
@@ -44,7 +48,10 @@ export class Input {
         event.preventDefault();
         this.held[code] = false;
       };
-      button.addEventListener('pointerdown', press);
+      button.addEventListener('pointerdown', (event) => {
+        button.setPointerCapture?.(event.pointerId);
+        press(event);
+      });
       button.addEventListener('pointerup', release);
       button.addEventListener('pointercancel', release);
       button.addEventListener('pointerleave', release);
@@ -53,5 +60,10 @@ export class Input {
 
   clearFrame() {
     Object.keys(this.pressed).forEach((k) => delete this.pressed[k]);
+  }
+
+  reset() {
+    this.held = Object.create(null);
+    this.pressed = Object.create(null);
   }
 }
